@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0d9488; --teal-light: #14b8a6; --teal-dark: #0f766e;
+    --teal-dim: #ccfbf1; --bg: #f0fdf9; --surface: #ffffff;
+    --border: #d1fae5; --text: #134e4a; --muted: #6b7280;
+    --navy: #1e3a5f;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(13,148,136,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+  nav {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 0 var(--border);
+  }
+  .nav-brand { font-family:'Playfair Display',serif; font-size:20px; color:var(--teal); }
+  .nav-right  { display:flex; align-items:center; gap:20px; }
+  .nav-user   { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:500; }
+  .avatar {
+    width:36px; height:36px; border-radius:50%;
+    background: var(--navy); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:600;
+  }
+  .logout-btn {
+    padding:8px 18px; border:1.5px solid #ef4444;
+    color:#ef4444; border-radius:8px; font-size:13px; font-weight:500;
+    cursor:pointer; background:transparent; text-decoration:none;
+    transition:all 0.2s; display:inline-block;
+  }
+  .logout-btn:hover { background:#ef4444; color:#fff; }
+
+  .page { max-width:1200px; margin:0 auto; padding:40px 24px 80px; display:grid; gap:28px; }
+  .page-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+  .page-title { font-family:'Playfair Display',serif; font-size:28px; }
+  .page-title span { color:var(--teal); }
+
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px 24px; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:16px;
+  }
+  .stat-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .stat-label { font-size:12px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
+  .stat-value { font-family:'Playfair Display',serif; font-size:26px; color:var(--text); }
+  .bg-teal  { background:var(--teal-dim); }
+  .bg-amber { background:#fef3c7; }
+  .bg-blue  { background:#dbeafe; }
+  .bg-green { background:#dcfce7; }
+
+  .filters { display:flex; gap:8px; flex-wrap:wrap; }
+  .filter-btn {
+    padding:8px 18px; border-radius:20px; font-size:13px; font-weight:500;
+    cursor:pointer; text-decoration:none; transition:all 0.2s;
+    border:1.5px solid var(--border); background:var(--surface); color:var(--muted);
+  }
+  .filter-btn:hover, .filter-btn.active { background:var(--teal); color:#fff; border-color:var(--teal); }
+
+  .flash { padding:12px 16px; border-radius:10px; font-size:14px; font-weight:500; display:flex; align-items:center; gap:8px; }
+  .flash-success { background:#dcfce7; color:#166534; border-left:4px solid #22c55e; }
+  .flash-error   { background:#fee2e2; color:#991b1b; border-left:4px solid #ef4444; }
+
+  .card { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+  .card-header { padding:20px 28px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+  .card-icon   { width:36px; height:36px; border-radius:9px; background:var(--teal-dim); display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .card-title  { font-size:16px; font-weight:600; }
+
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  thead th {
+    padding:12px 16px; text-align:left; font-size:11px; font-weight:600;
+    text-transform:uppercase; letter-spacing:0.6px; color:var(--muted);
+    background:#f9fafb; border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  tbody td { padding:14px 16px; border-bottom:1px solid #f3f4f6; vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:none; }
+  tbody tr:hover { background:#f0fdf9; }
+
+  .student-cell { display:flex; align-items:center; gap:10px; }
+  .mini-avatar {
+    width:30px; height:30px; border-radius:50%;
+    background:var(--teal-dim); color:var(--teal);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600; flex-shrink:0;
+  }
+  .desc-cell { max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:13px; }
+
+  .status-badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:4px 11px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap;
+  }
+  .status-badge::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:0.7; }
+  .status-Pending     { background:#fef3c7; color:#92400e; }
+  .status-In-Progress { background:#dbeafe; color:#1e40af; }
+  .status-Resolved    { background:#dcfce7; color:#166534; }
+
+  .action-form { display:flex; align-items:center; gap:6px; }
+  select {
+    padding:7px 28px 7px 10px; border:1.5px solid #e5e7eb; border-radius:8px;
+    font-size:13px; font-family:'DM Sans',sans-serif; color:var(--text);
+    background: #fafafa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+    appearance:none; outline:none; cursor:pointer; transition:all 0.2s;
+  }
+  select:focus { border-color:var(--teal); box-shadow:0 0 0 2px rgba(13,148,136,0.1); }
+
+  .update-btn {
+    padding:7px 14px; background:var(--teal); color:#fff;
+    border:none; border-radius:8px; font-size:12px; font-weight:600;
+    font-family:'DM Sans',sans-serif; cursor:pointer; transition:all 0.2s; white-space:nowrap;
+  }
+  .update-btn:hover { background:var(--teal-dark); }
+
+  .delete-btn {
+    padding:7px 12px; background:#fff; color:#ef4444;
+    border:1.5px solid #fca5a5; border-radius:8px; font-size:13px;
+    cursor:pointer; transition:all 0.2s; font-family:'DM Sans',sans-serif;
+  }
+  .delete-btn:hover { background:#fee2e2; border-color:#ef4444; }
+
+  .empty { text-align:center; padding:56px 20px; color:var(--muted); }
+  .empty-icon { font-size:44px; margin-bottom:12px; opacity:0.4; }
+  .empty p { font-size:14px; }
+
+  @media(max-width:900px) {
+    nav { padding:0 16px; }
+    .page { padding:24px 12px 60px; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+  }
+  @media(max-width:600px) {
+    .stats { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">CampusDesk</div>
+  <div class="nav-right">
+    <div class="nav-user">
+      <div class="avatar">A</div>
+      <span>Admin</span>
+    </div>
+    <a href="/logout" class="logout-btn">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="page-header">
+    <div class="page-title">Admin <span>Dashboard</span></div>
+    <div class="filters">
+      <a href="/admin_dashboard" class="filter-btn {% if not request.args.get('filter') %}active{% endif %}">All</a>
+      <a href="/admin_dashboard?filter=pending" class="filter-btn {% if request.args.get('filter')=='pending' %}active{% endif %}">Pending</a>
+      <a href="/admin_dashboard?filter=in progress" class="filter-btn {% if request.args.get('filter')=='in progress' %}active{% endif %}">In Progress</a>
+      <a href="/admin_dashboard?filter=resolved" class="filter-btn {% if request.args.get('filter')=='resolved' %}active{% endif %}">Resolved</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-icon bg-teal">📋</div>
+      <div class="stat-info">
+        <div class="stat-label">Total</div>
+        <div class="stat-value">{{ total }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-amber">⏳</div>
+      <div class="stat-info">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value">{{ pending }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-blue">🔄</div>
+      <div class="stat-info">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value">{{ in_prog }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon bg-green">✅</div>
+      <div class="stat-info">
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value">{{ resolved }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <!-- Complaints Table -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📋</div>
+      <div class="card-title">All Complaints</div>
+    </div>
+    <div class="table-wrap">
+      {% if complaints %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Update</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for comp in complaints %}
+          <tr>
+            <td style="color:var(--muted);font-size:13px;">{{ comp.id }}</td>
+            <td>
+              <div class="student-cell">
+                <div class="mini-avatar">{{ comp.student[0].upper() }}</div>
+                {{ comp.student }}
+              </div>
+            </td>
+            <td style="font-weight:500;">{{ comp.title }}</td>
+            <td>
+              <span style="background:#f1f5f9;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500;color:var(--muted);">
+                {{ comp.category }}
+              </span>
+            </td>
+            <td class="desc-cell">{{ comp.description }}</td>
+            <td>
+              <span class="status-badge status-{{ comp.status|replace(' ','-') }}">
+                {{ comp.status }}
+              </span>
+            </td>
+            <td>
+              <form class="action-form" method="POST" action="/update_status">
+                <input type="hidden" name="id" value="{{ comp.id }}">
+                <select name="status">
+                  <option value="Pending"     {% if comp.status=='Pending' %}selected{% endif %}>Pending</option>
+                  <option value="In Progress" {% if comp.status=='In Progress' %}selected{% endif %}>In Progress</option>
+                  <option value="Resolved"    {% if comp.status=='Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+                <button class="update-btn">Save</button>
+              </form>
+            </td>
+            <td>
+              <form method="POST" action="/delete_complaint/{{ comp.id }}"
+                    onsubmit="return confirm('Delete this complaint?');">
+                <button class="delete-btn">🗑</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">
+        <div class="empty-icon">📭</div>
+        <p>No complaints found for this filter.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

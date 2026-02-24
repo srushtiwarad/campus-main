@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #1e3a5f; --accent-dark: #162c47; --accent-dim: #dbeafe;
+    --teal: #0d9488; --text: #1e293b; --muted: #6b7280;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3a5f 0%, #162c47 50%, #0d1f33 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; position: relative; overflow: hidden;
+  }
+  body::before {
+    content: ''; position: absolute;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: rgba(13,148,136,0.15);
+    top: -160px; right: -100px;
+  }
+  body::after {
+    content: ''; position: absolute;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    bottom: -80px; left: -60px;
+  }
+
+  .card {
+    background: #fff; border-radius: 20px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    overflow: hidden; position: relative; z-index: 1;
+    animation: rise 0.5s cubic-bezier(.22,.68,0,1.2);
+  }
+  @keyframes rise { from { opacity:0; transform:translateY(24px) scale(0.97); } to { opacity:1; transform:none; } }
+
+  .card-top {
+    background: linear-gradient(135deg, #1e3a5f, #162c47);
+    padding: 36px 40px 28px; text-align: center; color: #fff;
+    position: relative; overflow: hidden;
+  }
+  .card-top::after {
+    content: '';
+    position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 60px; border-radius: 50%;
+    background: rgba(13,148,136,0.25);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(13,148,136,0.25); color: #5eead4;
+    font-size: 11px; font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 16px; border: 1px solid rgba(13,148,136,0.4);
+  }
+  .icon-wrap {
+    width: 64px; height: 64px;
+    background: rgba(255,255,255,0.1); border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 16px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .card-top h2 { font-family:'Playfair Display',serif; font-size:24px; margin-bottom:4px; }
+  .card-top p  { font-size:13px; opacity:0.7; }
+
+  .card-body { padding: 36px 40px; }
+
+  .flash {
+    padding:11px 14px; border-radius:10px; font-size:13px;
+    font-weight:500; margin-bottom:20px; display:flex; align-items:center; gap:8px;
+  }
+  .flash-success { background:#dcfce7; color:#166534; border-left:4px solid #22c55e; }
+  .flash-error   { background:#fee2e2; color:#991b1b; border-left:4px solid #ef4444; }
+
+  .form-group { margin-bottom: 18px; }
+  label { display:block; font-size:13px; font-weight:500; color:var(--muted); margin-bottom:6px; }
+
+  .input-wrap { position: relative; }
+  .input-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:16px; opacity:0.45; }
+
+  input {
+    width:100%; padding:12px 14px 12px 40px;
+    border:1.5px solid #e5e7eb; border-radius:10px;
+    font-size:14px; font-family:'DM Sans',sans-serif;
+    color:var(--text); background:#fafafa;
+    transition:all 0.2s; outline:none;
+  }
+  input:focus {
+    border-color: #1e3a5f; background:#fff;
+    box-shadow:0 0 0 3px rgba(30,58,95,0.1);
+  }
+
+  .btn {
+    width:100%; padding:13px;
+    background: linear-gradient(135deg, #1e3a5f, #162c47);
+    color:#fff; border:none; border-radius:10px;
+    font-size:15px; font-weight:600; font-family:'DM Sans',sans-serif;
+    cursor:pointer; transition:all 0.2s; margin-top:6px;
+    box-shadow:0 4px 14px rgba(30,58,95,0.35);
+  }
+  .btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(30,58,95,0.45); }
+
+  .security-note {
+    display: flex; align-items: center; gap: 8px;
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 20px;
+    font-size: 12px; color: var(--muted);
+  }
+
+  .links { margin-top:24px; text-align:center; }
+  .links a { font-size:13px; color:var(--teal); text-decoration:none; font-weight:500; }
+  .links a:hover { text-decoration:underline; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-top">
+    <div class="badge">⚙ Admin Panel</div>
+    <div class="icon-wrap">🛡️</div>
+    <h2>Admin Login</h2>
+    <p>Restricted access — authorised users only</p>
+  </div>
+  <div class="card-body">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="security-note">
+      🔐 This area is monitored. Unauthorised access is prohibited.
+    </div>
+
+    <form method="POST" action="/admin_login">
+      <div class="form-group">
+        <label>Admin Username</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" name="username" placeholder="Enter admin username" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" name="password" placeholder="Enter admin password" required>
+        </div>
+      </div>
+      <button class="btn" type="submit">Access Dashboard →</button>
+    </form>
+
+    <div class="links">
+      <a href="/student_login">← Back to Student Login</a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
